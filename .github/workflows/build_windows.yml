@@ -202,18 +202,18 @@ jobs:
     - name: Checksum
       run: |
         bash ./buildscripts/ci/tools/checksum.sh
-    - name: Generate and upload dump symbols
+    - name: Upload debug symbols to Sentry
       if: env.DO_UPLOAD_SYMBOLS == 'true'
       shell: bash
       run: |
-        APP_BIN=$(pwd)/build.release/MuseScore4.pdb
-        cmake -DAPP_BIN=${APP_BIN} \
+        PDB=$(pwd)/build.release/MuseScore4.pdb
+        cmake -DFILES="${PDB}" \
               -DSENTRY_URL=https://sentry.musescore.com \
               -DSENTRY_ORG=sentry \
               -DSENTRY_AUTH_TOKEN=${{ secrets.SENTRY_MUSE_AUTH_TOKEN }} \
               -DSENTRY_PROJECT=${SENTRY_PROJECT} \
               -DSTAGE=${BUILD_MODE} \
-              -P buildscripts/ci/crashdumps/ci_generate_and_upload.cmake
+              -P buildscripts/ci/crashdumps/ci_sentry_upload_native.cmake
     - name: Publish to OSUOSL
       if: env.DO_PUBLISH == 'true'
       shell: bash
